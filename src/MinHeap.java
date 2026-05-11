@@ -1,39 +1,47 @@
 public class MinHeap implements IntQueue {
-    private IntArray array = new IntArray();
+    private IntArray data;
+
+    public MinHeap() {
+        data = new IntArray();
+    }
 
     @Override
     public boolean empty() {
-        return array.isEmpty();
+        return data.isEmpty();
     }
 
     @Override
     public void add(int item) {
-        array.add(item);
-        siftUp(array.size() - 1);
+        data.add(item);
+        siftUp(data.size() - 1);
     }
 
     @Override
     public int peek() {
-        return array.get(0);
+        if (empty()) throw new RuntimeException("Heap is empty");
+        return data.get(0);
     }
 
     @Override
     public int remove() {
-        int min = array.get(0);
-        int lastItem = array.removeLast();
-        if (!array.isEmpty()) {
-            array.set(0, lastItem);
+        if (empty()) throw new RuntimeException("Heap is empty");
+
+        int root = data.get(0);
+        int lastItem = data.removeLast();
+
+        if (!empty()) {
+            data.set(0, lastItem);
             siftDown(0);
         }
-        return min;
+        return root;
     }
 
     private void siftUp(int index) {
         while (index > 0) {
-            int parent = (index - 1) / 2;
-            if (array.get(index) >= array.get(parent)) break;
-            swap(index, parent);
-            index = parent;
+            int parentIndex = (index - 1) / 2;
+            if (data.get(index) >= data.get(parentIndex)) break;
+            swap(index, parentIndex);
+            index = parentIndex;
         }
     }
 
@@ -43,32 +51,36 @@ public class MinHeap implements IntQueue {
             int right = 2 * index + 2;
             int smallest = index;
 
-            if (left < array.size() && array.get(left) < array.get(smallest)) smallest = left;
-            if (right < array.size() && array.get(right) < array.get(smallest)) smallest = right;
-
+            if (left < data.size() && data.get(left) < data.get(smallest)) {
+                smallest = left;
+            }
+            if (right < data.size() && data.get(right) < data.get(smallest)) {
+                smallest = right;
+            }
             if (smallest == index) break;
+
             swap(index, smallest);
             index = smallest;
         }
     }
 
     private void swap(int i, int j) {
-        int temp = array.get(i);
-        array.set(i, array.get(j));
-        array.set(j, temp);
+        int temp = data.get(i);
+        data.set(i, data.get(j));
+        data.set(j, temp);
     }
 
-    ///  main method to test the class.
-    static void main() {
-        // test the MinHeap class by using it to sort an array in descending order
-        int[] data = {5, 1, 9, 3, 7};
+    public static void main(String[] args) {
+        int[] input = {20, 5, 15, 10, 2};
         MinHeap heap = new MinHeap();
-        for (int x : data) heap.add(x);
 
-        IntArray sorted = new IntArray();
+        for (int x : input) heap.add(x);
+
+        IntList sorted = new IntList();
         while (!heap.empty()) {
-            sorted.addAt(0, heap.remove());
+            sorted.addFirst(heap.remove());
         }
-        System.out.println(sorted);
+
+        System.out.println("Sorted descending: " + sorted);
     }
 }

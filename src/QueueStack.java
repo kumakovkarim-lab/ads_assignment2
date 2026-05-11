@@ -1,34 +1,35 @@
-public class QueueStack implements IntQueue{
-    private IntStack s1 = new StackArray();
-    private IntStack s2 = new StackArray();
+public class QueueStack implements IntQueue {
+    private StackArray inBox = new StackArray();
+    private StackArray outBox = new StackArray();
 
     @Override
     public boolean empty() {
-        return s1.empty() && s2.empty();
+        return inBox.empty() && outBox.empty();
     }
 
     @Override
     public void add(int item) {
-        s1.push(item);
+        inBox.push(item);
     }
 
     @Override
     public int peek() {
-        if (s2.empty()) {
-            while (!s1.empty()) {
-                s2.push(s1.pop());
-            }
-        }
-        return s2.peek();
+        shiftStacks();
+        return outBox.peek();
     }
 
     @Override
     public int remove() {
-        if (s2.empty()) {
-            while (!s1.empty()) {
-                s2.push(s1.pop());
+        shiftStacks();
+        return outBox.pop();
+    }
+
+    private void shiftStacks() {
+        if (outBox.empty()) {
+            if (inBox.empty()) throw new RuntimeException("Queue is empty");
+            while (!inBox.empty()) {
+                outBox.push(inBox.pop());
             }
         }
-        return s2.pop();
     }
 }

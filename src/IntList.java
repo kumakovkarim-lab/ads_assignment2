@@ -2,28 +2,25 @@ public class IntList {
     private Node head;
     private int size;
 
-    public IntList(){
+    public IntList() {
         head = null;
+        size = 0;
     }
 
-    /// Returns the number of items in the list.
-    public int size(){
+    public int size() {
         return size;
     }
 
-    /// Returns true if the list has no items.
-    boolean isEmpty(){
+    public boolean isEmpty() {
         return size == 0;
     }
 
-    /// Inserts the specified item at the beginning of this list.
-    public void addFirst(int item){
+    public void addFirst(int item) {
         head = new Node(item, head);
         size++;
     }
 
-    /// Appends the specified item to the end of this list.
-    public void addLast(int item){
+    public void addLast(int item) {
         if (isEmpty()) {
             addFirst(item);
         } else {
@@ -36,8 +33,8 @@ public class IntList {
         }
     }
 
-    /// Inserts the specified item at the specified position in this list.
-    void add(int index, int item){
+    public void add(int index, int item) {
+        if (index < 0 || index > size) throw new IndexOutOfBoundsException();
         if (index == 0) {
             addFirst(item);
         } else {
@@ -45,80 +42,6 @@ public class IntList {
             prev.next = new Node(item, prev.next);
             size++;
         }
-    }
-
-    /// Returns the item at the specified position in this list.
-    public int get(int index){
-        return getNode(index).value;
-    }
-
-    /// Returns the first item in this list.
-    public int getFirst(){
-        return head.value;
-    }
-
-    /// Returns the last item in this list.
-    public int getLast(){
-        return getNode(size - 1).value;
-    }
-
-    /// Replaces the item at the specified position in this list with the specified item.
-    public int set(int index, int item){
-        Node node = getNode(index);
-        int old = node.value;
-        node.value = item;
-        return old;
-    }
-
-    /// Returns the index of the first occurrence of the specified item in this list, or -1 if this list does not contain the item.
-    public int indexOf(int item){
-        Node current = head;
-        for (int i = 0; i < size; i++) {
-            if (current.value == item) return i;
-            current = current.next;
-        }
-        return -1;
-    }
-
-    /// Removes the item at the specified position in this list.
-    public int remove(int index){
-        if (index == 0) return removeFirst();
-        Node prev = getNode(index - 1);
-        int val = prev.next.value;
-        prev.next = prev.next.next;
-        size--;
-        return val;
-    }
-
-    /// Removes the first occurrence of the specified item from this list, if it is present.
-    public boolean removeItem(int item){
-        int index = indexOf(item);
-        if (index != -1) {
-            remove(index);
-            return true;
-        }
-        return false;
-    }
-
-    /// Removes and returns the first item from this list.
-    public int removeFirst(){
-        int val = head.value;
-        head = head.next;
-        size--;
-        return val;
-    }
-
-    /// Reverses the list in place.
-    public void reverse(){
-        Node prev = null;
-        Node current = head;
-        while (current != null) {
-            Node next = current.next;
-            current.next = prev;
-            prev = current;
-            current = next;
-        }
-        head = prev;
     }
 
     private Node getNode(int index) {
@@ -129,19 +52,92 @@ public class IntList {
         return current;
     }
 
-    @Override
-    public String toString() {
-        StringBuilder sb = new StringBuilder("[");
-        Node current = head;
-        while (current != null) {
-            sb.append(current.value);
-            if (current.next != null) sb.append(", ");
-            current = current.next;
-        }
-        return sb.append("]").toString();
+    public int get(int index) {
+        if (index < 0 || index >= size) throw new IndexOutOfBoundsException();
+        return getNode(index).value;
     }
 
-    // Internal class that represent a list node.
+    public int getFirst() {
+        if (isEmpty()) throw new RuntimeException("List is empty");
+        return head.value;
+    }
+
+    public int getLast() {
+        if (isEmpty()) throw new RuntimeException("List is empty");
+        return getNode(size - 1).value;
+    }
+
+    public int set(int index, int item) {
+        if (index < 0 || index >= size) throw new IndexOutOfBoundsException();
+        Node target = getNode(index);
+        int oldVal = target.value;
+        target.value = item;
+        return oldVal;
+    }
+
+    public int indexOf(int item) {
+        Node current = head;
+        for (int i = 0; i < size; i++) {
+            if (current.value == item) return i;
+            current = current.next;
+        }
+        return -1;
+    }
+
+    public int removeFirst() {
+        if (isEmpty()) throw new RuntimeException("List is empty");
+        int val = head.value;
+        head = head.next;
+        size--;
+        return val;
+    }
+
+    public int remove(int index) {
+        if (index < 0 || index >= size) throw new IndexOutOfBoundsException();
+        if (index == 0) return removeFirst();
+
+        Node prev = getNode(index - 1);
+        int val = prev.next.value;
+        prev.next = prev.next.next;
+        size--;
+        return val;
+    }
+
+    public boolean removeItem(int item) {
+        int index = indexOf(item);
+        if (index != -1) {
+            remove(index);
+            return true;
+        }
+        return false;
+    }
+
+    public void reverse() {
+        Node prev = null;
+        Node current = head;
+        Node next = null;
+        while (current != null) {
+            next = current.next;
+            current.next = prev;
+            prev = current;
+            current = next;
+        }
+        head = prev;
+    }
+
+    @Override
+    public String toString() {
+        if (isEmpty()) return "[]";
+        String res = "[";
+        Node current = head;
+        while (current != null) {
+            res += current.value;
+            if (current.next != null) res += ", ";
+            current = current.next;
+        }
+        return res + "]";
+    }
+
     static class Node {
         int value;
         Node next;
@@ -150,10 +146,13 @@ public class IntList {
         Node(int value, Node next) { this.value = value; this.next = next; }
     }
 
-    /// main method to test the class.
-    static void main() {
+    public static void main(String[] args) {
         IntList list = new IntList();
         list.addLast(5);
-        System.out.println(list);
+        list.addLast(10);
+        list.addFirst(1);
+        System.out.println("Before reverse: " + list); // [1, 5, 10]
+        list.reverse();
+        System.out.println("After reverse: " + list);  // [10, 5, 1]
     }
 }

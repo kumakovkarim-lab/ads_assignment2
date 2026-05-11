@@ -1,31 +1,29 @@
 public class StackArray implements IntStack {
-    private IntArray array = new IntArray();
+    private IntArray data;
+
+    public StackArray() {
+        data = new IntArray();
+    }
 
     @Override
     public boolean empty() {
-        return array.isEmpty();
+        return data.isEmpty();
     }
 
     @Override
     public int peek() {
-        return array.get(array.size() - 1);
+        if (empty()) throw new RuntimeException("Stack is empty");
+        return data.get(data.size() - 1);
     }
 
     @Override
     public int pop() {
-        return array.removeLast();
+        if (empty()) throw new RuntimeException("Stack is empty");
+        return data.removeLast();
     }
 
     @Override
     public void push(int item) {
-        array.add(item);
-    }
-
-    static void main() {
-        StackArray stack = new StackArray();
-        stack.push(10);
-        stack.push(20);
-        System.out.println(stack.pop());
-        System.out.println(stack.peek());
+        data.add(item);
     }
 }

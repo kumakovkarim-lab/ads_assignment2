@@ -1,18 +1,13 @@
-/// A resizable array of integers.
-/// It grows internally when items are added and shrinks when items are removed.
 public class IntArray {
-    /// Internal int[] representation of IntArray.
+
     private int[] array;
-    /// Number of elements in the array.
     private int size;
 
-    ///  Initializes the array with a default size and capacity (e.g. size is 0 and capacity is 4).
     public IntArray(){
         array = new int[4];
         size = 0;
     }
 
-    /// Initializes the array by adding the items from an int[] array.
     public IntArray(int []items){
         this();
         for (int item : items) {
@@ -20,36 +15,40 @@ public class IntArray {
         }
     }
 
-    // Getter for size.
     public int size() {
         return size;
     }
 
-    ///  Returns the item at the index position in the array.
+    private void ensureCapacity() {
+        if (size == array.length) {
+            int[] newArray = new int[array.length * 2];
+            for (int i = 0; i < size; i++) {
+                newArray[i] = array[i];
+            }
+            array = newArray;
+        }
+    }
+
     public int get(int index){
+        if (index < 0 || index >= size) throw new IndexOutOfBoundsException();
         return array[index];
     }
 
-    ///  Updates the item at index position and returns the old item.
     public int set(int index, int item){
-        int old = array[index];
+        if (index < 0|| index >= size) throw new IndexOutOfBoundsException();
+        int ildItem = array[index];
         array[index] = item;
-        return old;
+        return item;
     }
 
-    ///  Adds a new item to the array at the end position.
     public void add(int item){
-        if (size == array.length) {
-            resize(array.length * 2);
-        }
+        ensureCapacity();
         array[size++] = item;
     }
 
-    ///  Inserts a new item to the array at the index position.
     public void addAt(int index, int item){
-        if (size == array.length) {
-            resize(array.length * 2);
-        }
+        if (index < 0 || index > size) throw new IndexOutOfBoundsException();
+        ensureCapacity();
         for (int i = size; i > index; i--) {
             array[i] = array[i - 1];
         }
@@ -57,30 +56,24 @@ public class IntArray {
         size++;
     }
 
-    /// Removes the item at index i and returns it.
     public int remove(int index){
-        int item = array[index];
+        if (index < 0 || index >= size) throw new IndexOutOfBoundsException();
+        int removedItem = array[index];
         for (int i = index; i < size - 1; i++) {
             array[i] = array[i + 1];
         }
         size--;
-        if (size > 0 && size == array.length / 4) {
-            resize(array.length / 2);
-        }
-        return item;
+        return removedItem;
     }
 
-    /// Removes the first item and returns it.
-    public int removeFirst(){
+    public int removeFirst() {
         return remove(0);
     }
 
-    /// Removes the last item and returns it.
-    public int removeLast(){
+    public int removeLast() {
         return remove(size - 1);
     }
 
-    /// Removes the first occurrence of an item and returns whether the item was found.
     public boolean removeItem(int item){
         int index = indexOf(item);
         if (index != -1) {
@@ -90,7 +83,6 @@ public class IntArray {
         return false;
     }
 
-    /// Returns the index of the first occurrence of an item or -1.
     public int indexOf(int item){
         for (int i = 0; i < size; i++) {
             if (array[i] == item) return i;
@@ -98,26 +90,13 @@ public class IntArray {
         return -1;
     }
 
-    public boolean contains(int item) {
-        return indexOf(item) != -1;
-    }
-
-    /// Returns true if there are no elements in the array.
     public boolean isEmpty(){
         return size == 0;
     }
 
-    private void resize(int capacity) {
-        int[] newArray = new int[capacity];
-        for (int i = 0; i < size; i++) {
-            newArray[i] = array[i];
-        }
-        array = newArray;
-    }
-
-    /// Returns a string representation of the array, e.g. an array that contains 1,2 and 3 would look as "[1, 2, 3]".
     @Override
     public String toString() {
+        if (size == 0) return "[]";
         StringBuilder sb = new StringBuilder("[");
         for (int i = 0; i < size; i++) {
             sb.append(array[i]);
@@ -126,12 +105,15 @@ public class IntArray {
         return sb.append("]").toString();
     }
 
-    ///  main method to test the class.
     static void main(String[] args) {
         IntArray a = new IntArray();
         a.add(5);
-        System.out.println(a.size());
-        System.out.println(a.get(0));
-        System.out.println(a);
+        a.add(10);
+        a.addAt(1, 7);
+        System.out.println("Size: " + a.size());
+        System.out.println("Element at 0: " + a.get(0));
+        System.out.println("Full array: " + a);
+        a.remove(1);
+        System.out.println("After remove: " + a);
     }
 }
